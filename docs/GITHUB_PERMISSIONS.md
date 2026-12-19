@@ -1,6 +1,6 @@
 # GitHub permissions
 
-Use a fine-grained PAT or GitHub App installation limited to selected repositories.
+Use a fine-grained PAT or GitHub App installation limited to selected repositories. Also set `GITHUB_REPOSITORY_ALLOWLIST=owner/repo,owner/another-repo` to an explicit allowlist. Listing the account's repositories does not authorize their ingestion; repository-specific calls are denied unless explicitly allowlisted. Do not include the separate Yaz private repositories unless the user explicitly approves them.
 
 - Metadata read: repository discovery/metadata.
 - Contents read: files and Git trees.
