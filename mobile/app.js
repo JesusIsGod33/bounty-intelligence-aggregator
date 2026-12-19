@@ -1,0 +1,1 @@
+const $=id=>document.getElementById(id);$("save").onclick=()=>{sessionStorage.setItem("jarvis-controller-url",$("url").value);sessionStorage.setItem("jarvis-session-token",$("token").value);$("status").textContent="Saved for this browser session. No API connection is implemented in this preview.";};
