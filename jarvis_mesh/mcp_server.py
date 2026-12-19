@@ -2,6 +2,8 @@ import json,sys
 from .github_client import GitHubClient
 from .ingest import ingest_repository
 from .capabilities import Capability,CapabilityRegistry
+from .device_registry import DeviceRegistry
+from .node_client import run_remote_task
 def build():
  r=CapabilityRegistry()
  def add(name,desc,risk,schema,fn): r.register(Capability(name,desc,risk,schema),fn)
@@ -25,6 +27,10 @@ def build():
  add("github.create_branch","Create feature branch from commit SHA","write",{"type":"object","required":["owner","repo","branch","from_sha"],"properties":{"owner":{"type":"string"},"repo":{"type":"string"},"branch":{"type":"string"},"from_sha":{"type":"string"}}},lambda **kw:GitHubClient().create_branch(**kw))
  add("github.commit_file","Commit file on feature branch; main/master blocked","write",{"type":"object","required":["owner","repo","path","content","message","branch"],"properties":{"owner":{"type":"string"},"repo":{"type":"string"},"path":{"type":"string"},"content":{"type":"string"},"message":{"type":"string"},"branch":{"type":"string"}}},lambda **kw:GitHubClient().commit_file(**kw))
  add("github.create_draft_pr","Create draft pull request","write",{"type":"object","required":["owner","repo","title","head","base"],"properties":{"owner":{"type":"string"},"repo":{"type":"string"},"title":{"type":"string"},"head":{"type":"string"},"base":{"type":"string"},"body":{"type":"string"}}},lambda **kw:GitHubClient().create_draft_pr(**kw))
+ add("device.list","List paired worker devices without exposing their secrets","read",{"type":"object","properties":{}},lambda:DeviceRegistry().list())
+ add("device.pair","Pair a worker node using its private overlay HTTPS address and shared secret","sensitive-write",{"type":"object","required":["name","address","shared_secret"],"properties":{"name":{"type":"string"},"address":{"type":"string"},"shared_secret":{"type":"string"}}},lambda name,address,shared_secret:DeviceRegistry().pair(name,address,shared_secret))
+ add("device.disable","Disable a paired worker node","write",{"type":"object","required":["device_id"],"properties":{"device_id":{"type":"string"}}},lambda device_id:DeviceRegistry().disable(device_id) or {"disabled":device_id})
+ add("device.run_task","Run one allowlisted task on a paired node","remote-execution",{"type":"object","required":["device_id","task","workspace"],"properties":{"device_id":{"type":"string"},"task":{"type":"string","enum":["health","git_status","semgrep","bandit","trivy_fs","pytest"]},"workspace":{"type":"string"}}},lambda device_id,task,workspace:run_remote_task(device_id,task,workspace))
  add("repo.ingest","Clone/update repository as source-only knowledge; no code execution","read",{"type":"object","required":["full_name"],"properties":{"full_name":{"type":"string"},"depth":{"type":"integer"}}},lambda full_name,depth=1:ingest_repository(full_name,depth))
  return r
 def serve():
