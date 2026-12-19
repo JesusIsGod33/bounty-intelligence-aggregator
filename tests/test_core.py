@@ -1,4 +1,5 @@
-import tempfile,unittest
+import tempfile,unittest,os
+from unittest.mock import patch
 from pathlib import Path
 from jarvis_mesh.capabilities import Capability,CapabilityRegistry
 from jarvis_mesh.device_registry import DeviceRegistry
@@ -16,4 +17,10 @@ class Tests(unittest.TestCase):
    with self.assertRaises(KeyError):r.get(x["device_id"])
  def test_default_branch_write_blocked(self):
   with self.assertRaises(PermissionError):GitHubClient(token="not-used").commit_file("owner","repo","a","b","m","main")
+ def test_repository_requires_explicit_allowlist(self):
+  with patch.dict(os.environ,{"GITHUB_REPOSITORY_ALLOWLIST":""}):
+   with self.assertRaises(PermissionError):GitHubClient.repo("owner","repo")
+ def test_repository_allowlist_allows_exact_repo(self):
+  with patch.dict(os.environ,{"GITHUB_REPOSITORY_ALLOWLIST":"owner/repo"}):
+   self.assertEqual(GitHubClient.repo("owner","repo"),"owner/repo")
 if __name__=="__main__":unittest.main()
