@@ -1,10 +1,14 @@
-import json,sys
+import json,sys,os
 from .github_client import GitHubClient
 from .ingest import ingest_repository
 from .capabilities import Capability,CapabilityRegistry
 from .device_registry import DeviceRegistry
 from .node_client import run_remote_task
 from .path_ingest import ingest_path
+def pair_device(name,address,secret_env):
+ secret=os.getenv(secret_env,"")
+ if len(secret)<32: raise RuntimeError(f"Set {secret_env} in the local MCP server environment to a random secret of at least 32 characters")
+ return DeviceRegistry().pair(name,address,secret)
 def build():
  r=CapabilityRegistry()
  def add(name,desc,risk,schema,fn): r.register(Capability(name,desc,risk,schema),fn)
@@ -29,7 +33,7 @@ def build():
  add("github.commit_file","Commit file on feature branch; main/master blocked","write",{"type":"object","required":["owner","repo","path","content","message","branch"],"properties":{"owner":{"type":"string"},"repo":{"type":"string"},"path":{"type":"string"},"content":{"type":"string"},"message":{"type":"string"},"branch":{"type":"string"}}},lambda **kw:GitHubClient().commit_file(**kw))
  add("github.create_draft_pr","Create draft pull request","write",{"type":"object","required":["owner","repo","title","head","base"],"properties":{"owner":{"type":"string"},"repo":{"type":"string"},"title":{"type":"string"},"head":{"type":"string"},"base":{"type":"string"},"body":{"type":"string"}}},lambda **kw:GitHubClient().create_draft_pr(**kw))
  add("device.list","List paired worker devices without exposing their secrets","read",{"type":"object","properties":{}},lambda:DeviceRegistry().list())
- add("device.pair","Pair a worker node using its private overlay HTTPS address and shared secret","sensitive-write",{"type":"object","required":["name","address","shared_secret"],"properties":{"name":{"type":"string"},"address":{"type":"string"},"shared_secret":{"type":"string"}}},lambda name,address,shared_secret:DeviceRegistry().pair(name,address,shared_secret))
+ add("device.pair","Pair a worker node using its private overlay HTTPS address and a locally configured secret environment-variable name","sensitive-write",{"type":"object","required":["name","address","secret_env"],"properties":{"name":{"type":"string"},"address":{"type":"string"},"secret_env":{"type":"string"}}},lambda name,address,secret_env:pair_device(name,address,secret_env))
  add("device.disable","Disable a paired worker node","write",{"type":"object","required":["device_id"],"properties":{"device_id":{"type":"string"}}},lambda device_id:DeviceRegistry().disable(device_id) or {"disabled":device_id})
  add("device.run_task","Run one allowlisted task on a paired node","remote-execution",{"type":"object","required":["device_id","task","workspace"],"properties":{"device_id":{"type":"string"},"task":{"type":"string","enum":["health","git_status","semgrep","bandit","trivy_fs","pytest"]},"workspace":{"type":"string"}}},lambda device_id,task,workspace:run_remote_task(device_id,task,workspace))
  add("local.ingest_path","Index an explicitly approved local directory; hashes/paths only, no upload or execution","read",{"type":"object","required":["path"],"properties":{"path":{"type":"string"},"max_files":{"type":"integer"},"max_bytes":{"type":"integer"}}},lambda path,max_files=20000,max_bytes=2000000:ingest_path(path,max_files,max_bytes))
