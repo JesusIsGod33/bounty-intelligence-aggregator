@@ -28,6 +28,7 @@ def handler(secret,root):
     d=json.loads(raw)
     if abs(time.time()-int(d["timestamp"]))>90: return self.sendj(401,{"error":"stale request"})
     if d["task"] not in TASKS: return self.sendj(403,{"error":"task not allowlisted"})
+    if d["task"]=="pytest" and os.getenv("JARVIS_ALLOW_CODE_EXECUTION")!="1": return self.sendj(403,{"error":"pytest executes repository code; set JARVIS_ALLOW_CODE_EXECUTION=1 only for trusted workspaces"})
     cwd=Path(d["workspace"]).expanduser().resolve(); base=root.resolve()
     if cwd!=base and base not in cwd.parents: return self.sendj(403,{"error":"workspace outside worker root"})
     if not cwd.is_dir(): return self.sendj(404,{"error":"workspace missing"})
