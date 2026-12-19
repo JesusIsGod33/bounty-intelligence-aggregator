@@ -36,7 +36,7 @@ class GitHubClient:
     def repo(owner,repo):
         if not owner or not repo or any("/" in x or x in (".","..") for x in (owner,repo)): raise ValueError("Invalid owner/repo")
         full=f"{owner}/{repo}".lower(); allow=repository_allowlist()
-        if allow and full not in allow: raise PermissionError(f"{full} not in repository allowlist")
+        if not allow or full not in allow: raise PermissionError(f"{full} is not explicitly approved in GITHUB_REPOSITORY_ALLOWLIST")
         return urllib.parse.quote(owner)+"/"+urllib.parse.quote(repo)
     def list_repositories(self,visibility="all"):
         out=[]; page=1
