@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-capability-mesh"
+version = "0.1.0"
+description = "Self-hosted GitHub, MCP and remote-device connector for local JARVIS"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+jarvis-mesh = "jarvis_mesh.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["jarvis_mesh*"]
