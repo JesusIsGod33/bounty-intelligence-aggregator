@@ -1,4 +1,4 @@
-import hashlib,hmac,json,os,subprocess,time
+import hashlib,hmac,json,os,subprocess,time,secrets
 from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
 from .config import repo_root
@@ -12,6 +12,7 @@ TASKS={
  "pytest":lambda:["python","-m","pytest","-q"]
 }
 def handler(secret,root):
+ seen_nonces=set()
  class H(BaseHTTPRequestHandler):
   def log_message(self,*a): pass
   def sendj(self,code,obj):
@@ -27,6 +28,10 @@ def handler(secret,root):
    try:
     d=json.loads(raw)
     if abs(time.time()-int(d["timestamp"]))>90: return self.sendj(401,{"error":"stale request"})
+    nonce=d.get("nonce","")
+    if not nonce or nonce in seen_nonces: return self.sendj(401,{"error":"missing or replayed nonce"})
+    seen_nonces.add(nonce)
+    if len(seen_nonces)>10000: seen_nonces.clear(); seen_nonces.add(nonce)
     if d["task"] not in TASKS: return self.sendj(403,{"error":"task not allowlisted"})
     if d["task"]=="pytest" and os.getenv("JARVIS_ALLOW_CODE_EXECUTION")!="1": return self.sendj(403,{"error":"pytest executes repository code; set JARVIS_ALLOW_CODE_EXECUTION=1 only for trusted workspaces"})
     cwd=Path(d["workspace"]).expanduser().resolve(); base=root.resolve()
