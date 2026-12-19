@@ -70,3 +70,26 @@ class GitHubClient:
     def create_draft_pr(self,owner,repo,title,head,base,body=""):
         return self.request("POST",f"/repos/{self.repo(owner,repo)}/pulls",{"title":title,"head":head,"base":base,"body":body,"draft":True})
     def rate_limit(self): return self.request("GET","/rate_limit")
+
+    def list_commits(self,owner,repo,per_page=30):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/commits?per_page={max(1,min(100,per_page))}")
+    def list_releases(self,owner,repo):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/releases?per_page=100")
+    def list_tags(self,owner,repo):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/tags?per_page=100")
+    def list_workflow_runs(self,owner,repo,per_page=30):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/actions/runs?per_page={max(1,min(100,per_page))}")
+    def list_security_advisories(self,owner,repo):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/dependabot/alerts?per_page=100")
+    def search_issues(self,query,per_page=30):
+        return self.request("GET","/search/issues?q="+urllib.parse.quote(query)+"&per_page="+str(max(1,min(100,per_page))))
+    def list_issues(self,owner,repo,state="open",per_page=50):
+        state=state if state in ("open","closed","all") else "open"
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/issues?state={state}&per_page={max(1,min(100,per_page))}")
+    def list_pull_requests(self,owner,repo,state="open",per_page=50):
+        state=state if state in ("open","closed","all") else "open"
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/pulls?state={state}&per_page={max(1,min(100,per_page))}")
+    def get_commit(self,owner,repo,ref):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/commits/{urllib.parse.quote(ref,safe='')}")
+    def compare_commits(self,owner,repo,base,head):
+        return self.request("GET",f"/repos/{self.repo(owner,repo)}/compare/{urllib.parse.quote(base,safe='')}...{urllib.parse.quote(head,safe='')}")
