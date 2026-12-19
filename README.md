@@ -7,7 +7,7 @@ Free, self-hosted connector for local JARVIS: GitHub REST operations, repository
 - Repository ingestion as source-only knowledge. Cloned code is never executed automatically.
 - MCP stdio server exposing callable tools to JARVIS.
 - Paired Windows/Linux/Chromebook worker nodes over a private network with HMAC authentication, replay-window checks, TLS requirement for remote binds, workspace confinement, and fixed task allowlists.
-- iPhone-friendly PWA shell for status/control. iOS is not a persistent general-purpose compute node.
+- iPhone PWA UI preview (authenticated controller API not yet implemented). iOS is not a persistent general-purpose compute node.
 
 ## Limits and safety
 There is no unlimited GitHub access. Token permissions, organization policy, API quotas, and GitHub platform restrictions remain authoritative. Use a least-privilege fine-grained token or GitHub App. Never commit secrets. Do not expose node ports publicly. No arbitrary remote shell, no automatic execution of ingested code, no direct commits to main/master, no automatic merges, and no destructive/admin endpoints.
