@@ -10,7 +10,7 @@ class DeviceRegistry:
     def write(self,d):
         t=self.path.with_suffix(".tmp"); t.write_text(json.dumps(d,indent=2),encoding="utf-8"); t.replace(self.path)
     def pair(self,name,address,secret):
-        if not name or not address or len(secret)<32: raise ValueError("name/address required and secret must be >=32 chars")
+        if not name or not address.startswith("https://") or len(secret)<32: raise ValueError("name and HTTPS address required; secret must be >=32 chars")
         d=self.read(); key=secrets.token_hex(8)
         d[key]={"name":name,"address":address,"secret":secret,"created_at":time.time(),"enabled":True,"last_seen":None}
         self.write(d); return {"device_id":key,"name":name,"address":address}
