@@ -9,7 +9,7 @@
 Private repositories belonging to the separate Yaz project must remain excluded unless explicitly approved.
 
 ## Local folders
-Set `JARVIS_INGEST_ROOTS` to one or more approved local directories separated by the OS path separator (semicolon on Windows, colon on Linux/macOS). Then call `local.ingest_path` with a path inside one of those roots. The index records relative paths, sizes, and SHA-256 hashes. It does not upload file contents or execute scripts.
+Set `JARVIS_INGEST_ROOTS` to one or more approved local directories separated by the OS path separator (semicolon on Windows, colon on Linux/macOS). Then call `local.ingest_path` with a path inside one of those roots. The local index records relative paths, sizes, SHA-256 hashes, and bounded UTF-8 source/document text for RAG. It stays on disk and is never uploaded. Common secret filenames and key/certificate files are excluded. No scripts are executed.
 
 ## Making ingested code callable
 Ingestion is intentionally knowledge-only. To expose a function as a JARVIS tool, JARVIS must:
