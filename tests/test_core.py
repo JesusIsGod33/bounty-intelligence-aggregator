@@ -4,6 +4,7 @@ from pathlib import Path
 from jarvis_mesh.capabilities import Capability,CapabilityRegistry
 from jarvis_mesh.device_registry import DeviceRegistry
 from jarvis_mesh.github_client import GitHubClient
+from jarvis_mesh.path_ingest import ingest_path
 class Tests(unittest.TestCase):
  def test_registry_call_and_duplicate(self):
   r=CapabilityRegistry();r.register(Capability("sum","sum","read",{}),lambda a,b:a+b)
@@ -23,4 +24,7 @@ class Tests(unittest.TestCase):
  def test_repository_allowlist_allows_exact_repo(self):
   with patch.dict(os.environ,{"GITHUB_REPOSITORY_ALLOWLIST":"owner/repo"}):
    self.assertEqual(GitHubClient.repo("owner","repo"),"owner/repo")
+ def test_local_path_requires_explicit_root(self):
+  with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"JARVIS_INGEST_ROOTS":""}):
+   with self.assertRaises(PermissionError):ingest_path(d)
 if __name__=="__main__":unittest.main()
